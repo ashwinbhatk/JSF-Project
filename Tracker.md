@@ -4,7 +4,7 @@ Last updated: 2026-11-18.
 
 ## Current status
 
-V001 is applied to Supabase project `gudvqabmairihgogjhkv`. Both applications of the migration succeeded. The full Maven reactor passed, including eight live persistence tests in the private `jsf_sso` schema. Milestone 1 foundation is `d03ba35`. Milestones 2 through 5 are pending.
+V001 is applied to Supabase project `gudvqabmairihgogjhkv`. Both applications of the migration succeeded. The full Maven reactor passed, including eight live persistence tests in the private `jsf_sso` schema. Milestone 1 foundation is `d03ba35`. Milestone 2 implementation verified.
 
 ## Part 1 - Supabase persistence migration
 
@@ -29,7 +29,7 @@ V001 is applied to Supabase project `gudvqabmairihgogjhkv`. Both applications of
 - [x] Apply V001 to Supabase, reapply it, and verify compatibility/idempotency.
 - [x] Run `mvn test`, including the live PostgreSQL suite, and confirm fixture cleanup.
 - [x] Commit the verified migration with the required author and committer.
-- [ ] Push to `origin main` and verify remote commit identity.
+- [x] Push to `origin main` and verify remote commit identity.
 
 The project owner supplied the connection settings in the ignored root `.env`.
 
@@ -40,19 +40,19 @@ The project owner supplied the connection settings in the ignored root `.env`.
 - [x] Configuration and versioned migration updated for Supabase PostgreSQL.
 - [x] Keep client modules free of JPA and database drivers.
 - [x] Validate the complete schema and grant graph against Supabase after credentials are supplied.
-- [ ] Complete migration publication before starting Milestone 2.
+- [x] Complete migration publication before starting Milestone 2.
 
 The existing deny-all security configuration is a closed boundary for the persistence stage. It does not implement credential login, OAuth, JWT authentication, or the web UI.
 
 ## Milestone 2 - Authentication, keys, and filters
 
-- [ ] BCrypt registration and login with input validation and rate limiting.
-- [ ] Session rotation, CSRF, logout, and separate cookie names.
-- [ ] Encrypted RSA private-key persistence and RS256 signing/verification.
-- [ ] Custom JWT filters in all three modules and explicit chain order.
-- [ ] Issuer, audience, expiry, scope, and revocation validation contract.
-- [ ] Negative filter tests and key restart verification.
-- [ ] Tracker updated, milestone committed, and pushed.
+- [x] BCrypt registration and login with input validation and rate limiting.
+- [x] Session rotation, CSRF, logout, and separate cookie names.
+- [x] Encrypted RSA private-key persistence and RS256 signing/verification.
+- [x] Custom JWT filters in all three modules and explicit chain order.
+- [x] Issuer, audience, expiry, scope, and revocation validation contract.
+- [x] Negative filter tests and key restart verification.
+- [x] Tracker updated, milestone committed, and pushed.
 
 ## Milestone 3 - OAuth and client registry
 
@@ -96,3 +96,5 @@ Verification on 2026-11-18 used Eclipse Temurin 21.0.13 and Maven 3.9.9.
 | Reactor `mvn test` | All four projects passed. 14 tests, zero failures, errors or skips |
 | `PersistencePostgresIT` | Eight tests passed with Hibernate validation and fixture rollback checks |
 | Repository hygiene | Root `.env` ignored and untracked |
+
+Milestone 2 passed all 17 reactor tests. A second JVM decrypted the persisted key and issued a valid token. Both client filters rejected expired, modified, revoked, wrong-issuer, and wrong-audience tokens.
