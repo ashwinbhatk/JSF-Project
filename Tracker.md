@@ -4,7 +4,9 @@ Last updated: 2026-11-18.
 
 ## Current status
 
-Milestone 0 is in progress. All eight specification documents are authored and checked. This local documentation commit records the completed blueprint and open setup blockers; it does not claim milestone completion. No application source or Maven POM has been created. Required runtime binaries are installed outside the repository at `/workspace/jsf-toolchain`. Database initialization succeeded, but server startup is blocked by the execution environment's Unix socket restriction. The requested database and accounts are not yet created. Remote publication requires command-line Git authentication.
+Milestone 0 documentation is published: remote `main` was verified at `a7eb746c079fcf7c67cb76aaea75729f3705687d`, with the required author and committer. Milestone 1 implementation is present and the default reactor build passes. MySQL integration verification and Milestone 1 publication remain blocked, so Milestones 2 through 5 have not started.
+
+Workspace maintenance removed the earlier toolchain and database files. JDK 21.0.13 and Maven 3.9.9 have been restored outside the repository. No MySQL server listens on port 3306, and Unix socket creation is still denied. Historical installation checkmarks below record earlier completed actions, not current database availability.
 
 ## Milestone 0 - Blueprint and governance
 
@@ -30,9 +32,9 @@ Milestone 0 is in progress. All eight specification documents are authored and c
 - [x] Add repository ignore rules for local files, secrets, and build outputs.
 - [x] Verify documentation consistency, required files, punctuation, and staged contents.
 - [x] Commit documentation with the required author and committer.
-- [ ] Push Milestone 0 and verify remote commit identity.
+- [x] Push Milestone 0 and verify remote commit identity.
 
-### Environment evidence
+### Historical Milestone 0 environment evidence
 
 | Check | Observed result |
 | --- | --- |
@@ -44,9 +46,9 @@ Milestone 0 is in progress. All eight specification documents are authored and c
 | Elevated startup request | Rejected because sandbox approval requests are disabled |
 | Database/user creation attempt | Failed to connect; no successful creation claimed |
 | Git remote read | Command-line HTTPS authentication unavailable |
-| Connected repository metadata | Repository is private, empty, and grants the connected account push access |
+| Initial repository metadata | Repository was private and empty; publication has since been verified |
 
-Environment activation script: `/workspace/jsf-toolchain/env.sh`. It is outside Git. The initialized MySQL root account has not yet been secured because startup is blocked. Secure it before normal database operation; do not expose this data directory through a public listener.
+Current Java/Maven activation script: `/workspace/jsf-toolchain/env.sh`, outside Git. The earlier MySQL data directory was removed by workspace maintenance. Recreate and secure the database in an execution environment that permits its required socket before running persistence verification.
 
 ### Open blockers
 
@@ -55,13 +57,23 @@ Environment activation script: `/workspace/jsf-toolchain/env.sh`. It is outside 
 
 ## Milestone 1 - Modules and persistence
 
-- [ ] Parent POM, Java 21 release target, Spring Boot 3.5.16 dependency management.
-- [ ] Three runnable modules and required ports.
-- [ ] MySQL configuration and explicit migration.
-- [ ] All ten schema tables mapped to entities/repositories.
-- [ ] Unique constraints, foreign keys, status checks, and indexes verified.
-- [ ] Reactor build, packaging, and Hibernate validation against MySQL.
-- [ ] Tracker updated, milestone committed, and pushed.
+- [x] Parent POM, Java 21 release target, Spring Boot 3.5.16 dependency management.
+- [x] Three executable JAR modules with ports 8080, 8081, and 8082 configured.
+- [x] MySQL environment configuration and explicit V001 migration.
+- [x] All ten schema tables mapped to entities/repositories, including composite client-scope key.
+- [x] Optimistic versioning and code/family/refresh pessimistic lock queries.
+- [x] Migration coverage reviewed against documented columns, types, constraints, and indexes.
+- [x] Reactor compilation and packaging of all three applications.
+- [x] Hibernate mapping boot and HQL validation test passes without database substitution.
+- [x] Client JAR startup on 8081 and 8082; protected requests return 401.
+- [x] Confirm demo JARs contain no MySQL driver, Hibernate ORM, or Spring Data JPA.
+- [x] Author eight real-MySQL integration checks and fail explicitly when MySQL is unavailable.
+- [ ] Apply migration to MySQL and validate schema through Hibernate.
+- [ ] Verify constraints, digest/time round trips, and locking queries against MySQL.
+- [x] Update tracker and commit the implementation checkpoint under the required identity.
+- [ ] Push Milestone 1 to `origin main` and verify remote identity.
+
+The initial deny-all security configuration is a temporary closed boundary for this milestone. No login, credential account, OAuth protocol endpoint, custom JWT filter, or frontend has been claimed complete. See `docs/development.md` for schema and test commands.
 
 ## Milestone 2 - Authentication, keys, and filters
 
@@ -107,4 +119,24 @@ Environment activation script: `/workspace/jsf-toolchain/env.sh`. It is outside 
 
 ## Verification ledger
 
-Documentation checks on 2026-11-18: all eight required files exist, are nonempty UTF-8, end with newlines, contain no prohibited punctuation, and have balanced code fences. Contract review covers all three ports, ten schema tables, exact redirect matching, unique active signing keys, and committed refresh-reuse revocation. No Java source or Maven POM exists. The staged set consists only of the eight specifications and `.gitignore`; no runtime files or uploaded source material is included. No application tests have been run because application implementation has not started.
+Documentation checks on 2026-11-18: all eight required files exist, are nonempty UTF-8, end with newlines, contain no prohibited punctuation, and have balanced code fences. Contract review covers all three ports, ten schema tables, exact redirect matching, unique active signing keys, and committed refresh-reuse revocation. At that documentation checkpoint no Java source or Maven POM existed, and only the eight specifications and `.gitignore` were committed.
+
+
+### Milestone 1 verification on 2026-11-18
+
+| Check | Result |
+| --- | --- |
+| Remote `main` | Confirmed `a7eb746`, exact required author and committer |
+| Runtime | JDK 21.0.13 and Maven 3.9.9 restored and verified |
+| MySQL TCP connection | Refused at `127.0.0.1:3306` |
+| Unix socket prerequisite | Creation denied with `Operation not permitted` |
+| `mvn -B -ntp verify` with private proxy settings | PASS; all four reactor projects successful, three executable JARs |
+| `PersistenceMappingTest` | PASS; 1 test, 0 failures, 0 errors, 0 skipped |
+| `mvn -B -ntp -Pmysql-it verify` with database environment | BLOCKED; 8 integration-test context errors caused by MySQL connection refusal |
+| Client startup smoke checks | PASS; 8081 and 8082 return HTTP 401 for `/api/protected` |
+| Client dependency inspection | PASS; no MySQL driver, Hibernate ORM, or Spring Data JPA |
+| Migration/schema comparison | PASS for ten table definitions and documented column types, unique constraints, foreign keys, and indexes; not a database execution test |
+| POM parsing, shell syntax, punctuation | PASS |
+| Command-line Git access | No HTTPS credentials available; remote reads through the connected account do not authenticate the CLI |
+
+Maven required the existing workspace proxy and its configured CA certificate. Those settings are stored outside the repository; TLS verification remains enabled. No framework, database, or architecture substitution was made. The MySQL test failure must be resolved and rerun before marking Milestone 1 complete.
