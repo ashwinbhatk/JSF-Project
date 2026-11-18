@@ -62,3 +62,7 @@ Editing callback URIs requires validation and a version check. Secret rotation d
 | Dashboard | Signed-out landing, signed-in overview and protected panel, callback error | Independent login and local logout; link to portal for SSO demonstration |
 
 All asynchronous actions show loading, success, validation, expired-session, and network-failure states. Retried actions must not double-consume consent or race refresh tokens. Disable the initiating control while a mutation is pending and restore it on a recoverable failure.
+
+## Shared persistence boundary
+
+These journeys remain unchanged with Supabase PostgreSQL. Only `idp-server` connects to private schema `jsf_sso`; browser pages and demo clients never receive database credentials. User authentication remains implemented by the IdP, not Supabase Auth. A cloud database outage fails authentication and issuance safely and does not fall back to a local credential store.

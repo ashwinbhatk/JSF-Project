@@ -13,7 +13,7 @@ public class ClientScopeId implements Serializable {
     private Long clientApplicationId;
 
     @Column(name = "scope", nullable = false, length = 32,
-            columnDefinition = "VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin")
+            columnDefinition = "VARCHAR(32)")
     private String scope;
 
     protected ClientScopeId() {

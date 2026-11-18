@@ -21,7 +21,7 @@ public class ClientRedirectUri {
     @JoinColumn(name = "client_application_id", nullable = false, foreignKey = @ForeignKey(name = "fk_redirects_client"))
     private ClientApplication client;
 
-    @Column(name = "redirect_uri", nullable = false, columnDefinition = "VARCHAR(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin")
+    @Column(name = "redirect_uri", nullable = false, columnDefinition = "VARCHAR(512)")
     private String redirectUri;
 
     public ClientRedirectUri() {

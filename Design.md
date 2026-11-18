@@ -63,3 +63,7 @@ Demo clients share basic components but use distinct page titles and protected c
 Use semantic headings, labels, landmarks, and buttons. Keep DOM and visual focus order aligned. Set `aria-describedby` for hints and errors and move focus to the error summary after invalid submission. Test keyboard-only completion of login, consent, registration, and client management.
 
 Render untrusted names, emails, URIs, and errors using `textContent`. Use external same-origin scripts and styles to support a restrictive CSP: `default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`. Do not store access or refresh tokens in localStorage or sessionStorage. Use only the backend-issued in-memory access token for protected `fetch` calls.
+
+## Cloud persistence presentation
+
+The Supabase persistence migration does not add a separate user login provider or database settings screen. Frontend errors remain generic and never include pooler endpoints or credentials. Display a retryable service-unavailable state when the IdP cannot access persistence.

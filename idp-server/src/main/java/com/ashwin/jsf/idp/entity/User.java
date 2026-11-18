@@ -22,7 +22,7 @@ public class User {
     private Long id;
 
     @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "subject_id", nullable = false, columnDefinition = "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "subject_id", nullable = false, columnDefinition = "CHAR(36)")
     private String subjectId = UUID.randomUUID().toString();
 
     @Column(name = "email", nullable = false, columnDefinition = "VARCHAR(254)")
@@ -31,7 +31,7 @@ public class User {
     @Column(name = "display_name", nullable = false, columnDefinition = "VARCHAR(100)")
     private String displayName;
 
-    @Column(name = "password_hash", nullable = false, columnDefinition = "VARCHAR(60) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "password_hash", nullable = false, columnDefinition = "VARCHAR(60)")
     private String passwordHash;
 
     @Enumerated(EnumType.STRING)
@@ -44,12 +44,12 @@ public class User {
     @Column(name = "status", nullable = false, columnDefinition = "VARCHAR(16)")
     private AccountStatus status;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "created_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant createdAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "updated_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant updatedAt;
 
     @Version

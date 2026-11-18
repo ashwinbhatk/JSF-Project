@@ -1,40 +1,87 @@
-# Milestone 1 Development Setup
+# Supabase Collaborator Setup
 
 ## Prerequisites
 
-Use JDK 21, Maven 3.9.9, and MySQL Community Server 8.4.6. Keep installed runtimes, Maven settings, database data, and credentials outside the repository. Java 21 and Maven 3.9 or newer are enforced by the parent build. An execution environment must permit MySQL's Unix socket and loopback TCP listener.
+Install JDK 21 and Apache Maven 3.9.9 outside the repository and place their bin directories on PATH. Verify `java -version`, `javac -version`, and `mvn -version`. No local database server, psql, or Supabase CLI is required. The three Spring Boot 3.5.16 modules and their ports remain unchanged.
 
-The database administrator must create `jsf_sso` using `utf8mb4` and `utf8mb4_unicode_ci`, create the requested `jsf` accounts for `127.0.0.1` and `localhost`, and grant them privileges on `jsf_sso.*`. The agreed development password is supplied locally and is not committed. Secure the initial MySQL root account before normal use. Bind the development database to `127.0.0.1:3306`.
+Use Supabase project `gudvqabmairihgogjhkv`. In its Connect panel, select Session Pooler and copy its host on port 5432. Use the database password, not a browser API key. The JDBC URL uses database `postgres` and `sslmode=require`. Application tables live in private schema `jsf_sso`, separate from Supabase-managed tables. Do not add this schema to the Data API's exposed schemas.
 
-## Initial schema
+## Configure the checkout
 
-Create a mode-600 MySQL client option file outside the repository containing a `[client]` section with `user=jsf` and the local `password` setting. Set `MYSQL_CONFIG_FILE` to its absolute path. Then run:
-
-```bash
-bash scripts/apply-schema.sh
-```
-
-The script requires an empty `jsf_sso` schema and applies `V001__identity_schema.sql` exactly once. MySQL DDL commits implicitly. If migration fails partway through, inspect the schema before retrying; the script will refuse to overwrite existing tables. Do not delete an existing database to make this check pass.
-
-Hibernate uses `ddl-auto=validate`; application startup does not apply or repair migrations. The SQL file is the authority for indexes, check constraints, collations, and foreign-key deletion behavior. JPA mappings provide associations and locking semantics.
-
-## Build and verify
+From the repository root on Linux:
 
 ```bash
-mvn -B -ntp verify
+cp .env.example .env
+chmod 600 .env
 ```
 
-The default build compiles and packages all three executable applications and boots the Hibernate mappings to validate repository HQL without a database connection. This is not MySQL integration verification.
+On Windows PowerShell:
 
-For database verification, export `DB_USERNAME=jsf`, the local `DB_PASSWORD`, and optionally `DB_URL` for the specified local database. After the migration, run:
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Copy only when `.env` does not already exist, or the command will overwrite local settings. Replace `<POOLER_HOST>` in `DB_URL` and fill `DB_PASSWORD`. The provided username is `postgres.gudvqabmairihgogjhkv`. Keep the file private and untracked. Check with `git check-ignore .env` and `git ls-files .env`; the latter must print nothing.
+
+`.env` is loaded as Java properties, not as a shell script. Do not use `export`, quotes around values, or PowerShell assignments. Save as UTF-8 without BOM. A literal backslash must be written as `\\`; ordinary `$`, `#`, and `=` characters inside the value do not require shell escaping. Avoid `${...}` in file-based secrets because Spring treats that as a placeholder; provide such secrets through process environment variables. Never source or execute `.env`.
+
+The IdP automatically imports `.env` from its current directory and parent directory. Maintain one root `.env` and start from the repository root or `idp-server/`. Process environment variables take precedence. Set `SESSION_COOKIE_SECURE=false` only for loopback HTTP demos. Future signing and client secrets remain empty until their corresponding milestones configure them.
+
+## Apply the schema after the credential checkpoint
+
+Linux, from any current directory:
 
 ```bash
-mvn -B -ntp -Pmysql-it verify
+bash /path/to/JSF-Project/scripts/apply-schema.sh
 ```
 
-This profile runs `PersistenceMySqlIT` against real MySQL without an embedded replacement. It fails when MySQL is unavailable or Hibernate schema validation fails. Tests use rollback transactions and cover the grant graph, digest/time round trips, lock queries, unique constraints, role checks, restricted deletion, exact callbacks, and signing-key constraints. Do not run tests against a production database.
+Windows PowerShell, from the repository root:
 
-## Run the application skeletons
+```powershell
+.\scripts\apply-schema.ps1
+```
+
+If your PowerShell policy blocks local scripts, use the equivalent Maven command directly instead of changing machine policy:
+
+```powershell
+mvn -B -ntp -f idp-server/pom.xml '-DskipTests' compile exec:java
+```
+
+The Linux script uses the same Maven command. Both change to the repository root and use the `SchemaApply` JDBC utility to load `.env`, connect with TLS, acquire an advisory lock, and execute V001 in a transaction. Credentials are not command-line arguments. The JDBC driver version is managed by the Spring Boot BOM. The utility never starts the IdP web application.
+
+V001 creates the private schema, ten tables, constraints, and indexes if absent. Reapplying a compatible installation does not remove records. `IF NOT EXISTS` does not repair schema drift; review incompatible objects and create an explicit follow-up migration. Never drop shared tables to make validation pass. A connection loss during commit can have an uncertain outcome, so inspect state before retrying; compatible reapplication is safe.
+
+## Compile and test
+
+Before filling credentials, compile all production and test sources without contacting the database:
+
+```bash
+mvn -B -ntp test-compile
+```
+
+Run only offline mapping and utility tests with:
+
+```bash
+mvn -B -ntp "-Dtest=PersistenceMappingTest,DatabaseSettingsTest,SchemaApplyTest" -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+These tests boot Hibernate mappings with the PostgreSQL dialect, compile repository queries, check file/environment loading, and verify schema-runner commit/rollback handling. They do not establish that cloud schema validation passes. Add Maven `-o` only after dependencies and plugins have already been downloaded.
+
+After `.env` is filled and V001 applied:
+
+```bash
+mvn -B -ntp test
+mvn -B -ntp package
+```
+
+The default `test` phase explicitly includes `PersistencePostgresIT`. Missing credentials or an unavailable database cause failure, not a silently skipped integration suite. All ten repositories participate in the grant-graph test. Test fixtures have unique identifiers, every test transaction rolls back, and after-transaction checks confirm no test-owned users or signing keys remain. No existing key is modified, and no shared table is truncated. Identity sequence gaps from rolled-back inserts are expected. Run one integration suite per checkout at a time; shared application writes can still contend on global uniqueness constraints.
+
+Hikari's default IdP pool is limited to 5 connections with 1 minimum idle connection. Integration tests use a pool of 1. Each teammate's IdP has its own pool; stop unused processes to avoid exhausting shared connections.
+
+## Run all three modules
+
+Package first, then use separate terminals from the repository root:
 
 ```bash
 java -jar idp-server/target/idp-server-0.1.0-SNAPSHOT.jar
@@ -42,14 +89,20 @@ java -jar client-portal/target/client-portal-0.1.0-SNAPSHOT.jar
 java -jar admin-dashboard/target/admin-dashboard-0.1.0-SNAPSHOT.jar
 ```
 
-Run each command in a separate terminal. The IdP requires configured database credentials and the migrated schema. The two clients have no JPA or MySQL dependency. All three bind to loopback on their fixed ports. Session cookies are secure by default; set `SESSION_COOKIE_SECURE=false` only for loopback HTTP demonstration.
+These same commands work in PowerShell. The IdP binds to `127.0.0.1:8080`, the portal to 8081, and the dashboard to 8082. Alternatively, from each module directory use `mvn spring-boot:run`; the IdP then loads `../.env` automatically. The two clients have no database driver or JPA dependency.
 
-At Milestone 1 all routes deliberately deny access, and no local password account is auto-generated. Authentication, protocol handlers, JWT filters, and frontends are implemented in subsequent milestones. A successful skeleton startup does not establish a working SSO flow.
+At the current persistence checkpoint all routes deliberately deny access. OAuth handlers, password login, custom JWT filters, and frontends remain subsequent milestones. Startup alone is not evidence of a working SSO flow.
 
-## Transaction ownership
+## Git and transaction rules
 
-Services in subsequent milestones must own transactions. Code exchange calls the authorization-code repository's pessimistic lock inside its transaction. Refresh first resolves the family ID without a lock, then locks the family, then the refresh row. Family revocation bulk updates increment optimistic versions and clear managed state to prevent stale entities being reused. Repository methods do not independently commit partial OAuth operations.
+```bash
+git config user.name "Ashwin Bhat K"
+git config user.email "ashwinbhatk00@gmail.com"
+git config core.autocrlf input
+```
 
-## Workspace proxy
+Keep `.env`, private Maven settings, and installed runtimes outside Git. Wait for the credential checkpoint and passing cloud verification before committing the migration. Update `Tracker.md` and push each milestone before starting the next.
 
-If the development environment requires a proxy, configure Maven using a private settings file outside this repository and invoke `mvn -s /absolute/path/settings.xml`. Trust only the environment's configured certificate authority in the local JDK. Do not disable TLS validation or commit proxy credentials.
+Services own transactions. Authorization code exchange locks its row. Refresh resolves the family ID, locks that family, and then locks its refresh row. Bulk family revocation increments optimistic versions and clears managed state. These operations remain inside the IdP and are not replaced by Supabase Auth.
+
+Connection documentation: https://supabase.com/docs/guides/database/connecting-to-postgres

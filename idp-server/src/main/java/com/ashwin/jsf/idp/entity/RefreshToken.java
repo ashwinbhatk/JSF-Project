@@ -22,8 +22,8 @@ public class RefreshToken {
     @Column(name = "id", nullable = false, columnDefinition = "BIGINT")
     private Long id;
 
-    @JdbcTypeCode(SqlTypes.BINARY)
-    @Column(name = "token_hash", nullable = false, columnDefinition = "BINARY(32)")
+    @JdbcTypeCode(SqlTypes.VARBINARY)
+    @Column(name = "token_hash", nullable = false, columnDefinition = "BYTEA")
     private byte[] tokenHash;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -34,20 +34,20 @@ public class RefreshToken {
     @JoinColumn(name = "parent_token_id", nullable = true, foreignKey = @ForeignKey(name = "fk_refresh_parent"))
     private RefreshToken parentToken;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "issued_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "issued_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant issuedAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "expires_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "expires_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant expiresAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "consumed_at", nullable = true, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "consumed_at", nullable = true, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant consumedAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "revoked_at", nullable = true, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "revoked_at", nullable = true, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant revokedAt;
 
     @Version

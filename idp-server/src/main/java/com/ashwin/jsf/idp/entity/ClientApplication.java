@@ -21,7 +21,7 @@ public class ClientApplication {
     private Long id;
 
     @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "client_id", nullable = false, columnDefinition = "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "client_id", nullable = false, columnDefinition = "CHAR(36)")
     private String clientId = UUID.randomUUID().toString();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -31,7 +31,7 @@ public class ClientApplication {
     @Column(name = "name", nullable = false, columnDefinition = "VARCHAR(100)")
     private String name;
 
-    @Column(name = "secret_hash", nullable = false, columnDefinition = "VARCHAR(60) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "secret_hash", nullable = false, columnDefinition = "VARCHAR(60)")
     private String secretHash;
 
     @Enumerated(EnumType.STRING)
@@ -39,12 +39,12 @@ public class ClientApplication {
     @Column(name = "status", nullable = false, columnDefinition = "VARCHAR(16)")
     private AccountStatus status;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "created_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant createdAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "updated_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "updated_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant updatedAt;
 
     @Version

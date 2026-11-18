@@ -4,11 +4,11 @@
 
 | Module | Port | Responsibilities | Persistence |
 | --- | --- | --- | --- |
-| `idp-server` | 8080 | Credentials, central sessions, consent, OAuth endpoints, registry, RSA keys, profile API | MySQL `jsf_sso` through JPA/Hibernate |
+| `idp-server` | 8080 | Credentials, central sessions, consent, OAuth endpoints, registry, RSA keys, profile API | Supabase database `postgres`, private schema `jsf_sso` through JPA/Hibernate |
 | `client-portal` | 8081 | Confidential client flow, portal UI, JWT-protected resources | Server session only; no user credentials |
 | `admin-dashboard` | 8082 | Independent confidential client flow, dashboard UI, JWT-protected resources | Server session only; no user credentials |
 
-The parent POM aggregates exactly these modules. Each produces an independently runnable Spring Boot executable JAR. No fourth shared module is introduced. Use Java 21 and Spring Boot 3.5.16 dependency management for embedded Tomcat, Spring MVC, Spring Security, Hibernate, and Jakarta APIs. Use Spring Security OAuth2 JOSE support for RS256 encoding and decoding, without substituting a different authorization server framework. MySQL is 8.4.6. Frontends use HTML5, CSS3, vanilla JavaScript, and same-origin `fetch`.
+The parent POM aggregates exactly these modules. Each produces an independently runnable Spring Boot executable JAR. No fourth shared module is introduced. Use Java 21 and Spring Boot 3.5.16 dependency management for embedded Tomcat, Spring MVC, Spring Security, Hibernate, and Jakarta APIs. Use Spring Security OAuth2 JOSE support for RS256 encoding and decoding, without substituting a different authorization server framework. Persistence uses the shared Supabase PostgreSQL project `gudvqabmairihgogjhkv`. Frontends use HTML5, CSS3, vanilla JavaScript, and same-origin `fetch`.
 
 `DispatcherServlet` is the MVC front controller within each application. Servlet and Spring Security filters run before it. Static assets are served through Spring MVC resource handling.
 
@@ -27,7 +27,7 @@ Public routes are an explicit allowlist: assets, page shells, CSRF bootstrap, re
 
 ## Configuration and secrets
 
-Use `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `IDP_ISSUER`, `KEY_ENCRYPTION_SECRET`, and per-client `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, and `OAUTH_REDIRECT_URI` configuration. Client secrets exist only in backend configuration and hashed IdP records. `KEY_ENCRYPTION_SECRET` is a Base64-encoded 32-byte AES key, stored outside Git and the database. Missing required secrets fail startup.
+Use the untracked `.env` file or environment variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `IDP_ISSUER`, `KEY_ENCRYPTION_SECRET`, and per-client `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, and `OAUTH_REDIRECT_URI` configuration. Client secrets exist only in backend configuration and hashed IdP records. `KEY_ENCRYPTION_SECRET` is a Base64-encoded 32-byte AES key, stored outside Git and the database. Missing required secrets fail startup.
 
 Development issuer: `http://127.0.0.1:8080`. Use the same host spelling throughout redirects and browser sessions. Development HTTP redirects are allowed only for literal loopback hosts. Other registered callbacks require HTTPS. Exact callback URI matching includes scheme, host, port, path, and query. Reject fragments, user-info, wildcards, and unsupported schemes. No browser-provided URL is fetched by the server.
 
@@ -68,11 +68,11 @@ PKCE uses a 43-128 character RFC 7636 verifier and Base64url SHA-256 challenge. 
 
 Access JWTs expire after five minutes. Required claims are `iss`, `sub`, `aud`, `iat`, `exp`, `jti`, and space-separated `scope`. The header has `alg=RS256`, `typ=JWT`, and a recognized `kid`. Use RSA keys of at least 2048 bits. Limit clock skew to 30 seconds. Validate issuer, audience, algorithm, signature, timestamps, required claims, account status, client status, and revocation. Do not trust token-supplied key URLs.
 
-The IdP checks access-token metadata in MySQL. Both demo filters verify signatures with the configured IdP JWKS and call authenticated introspection on each protected request to enforce revocation. Use a two-second network timeout and fail closed if the IdP is unavailable. Unknown signing key IDs trigger one JWKS refresh, then denial. Normal JWKS refresh is bounded and cached for five minutes.
+The IdP checks access-token metadata in PostgreSQL. Both demo filters verify signatures with the configured IdP JWKS and call authenticated introspection on each protected request to enforce revocation. Use a two-second network timeout and fail closed if the IdP is unavailable. Unknown signing key IDs trigger one JWKS refresh, then denial. Normal JWKS refresh is bounded and cached for five minutes.
 
 Refresh tokens are opaque random 32-byte values with stored SHA-256 digests, a family ID, and a fixed seven-day family expiry. Rotation locks the row and issues a successor in the same transaction. Reuse of a rotated token revokes the entire family, including active access tokens. Commit this revocation before returning `invalid_grant`; exception rollback must not undo it. A rotated token never extends the original family expiry.
 
-Persist RSA public keys and AES-256-GCM encrypted PKCS#8 private keys in MySQL. Each encryption uses a fresh 12-byte IV and a 128-bit authentication tag; bind the key ID as additional authenticated data. Bootstrap one active key transactionally. Rotation retains old public keys for outstanding access-token lifetimes plus skew. Retired private material is not needed for verification. Never delete a public key still referenced by valid tokens. Back up the encryption secret separately from the database.
+Persist RSA public keys and AES-256-GCM encrypted PKCS#8 private keys in PostgreSQL. Each encryption uses a fresh 12-byte IV and a 128-bit authentication tag; bind the key ID as additional authenticated data. Bootstrap one active key transactionally. Rotation retains old public keys for outstanding access-token lifetimes plus skew. Retired private material is not needed for verification. Never delete a public key still referenced by valid tokens. Back up the encryption secret separately from the database.
 
 ## Client registry and ownership
 
@@ -93,7 +93,7 @@ Supported delegated scopes are `profile` and `email`; requesting `email` also re
 
 `Schema.md` is authoritative for relational names and constraints. Use explicit migration SQL and Hibernate `ddl-auto=validate`; do not silently modify live schema. Store timestamps in UTC. Wrap code consumption, refresh rotation, and revocation in service-level transactions. Disable Open Session in View and use DTOs at controller boundaries.
 
-Use JUnit and Spring Boot tests for services, MockMvc tests for filters and contracts, and MySQL integration tests for transaction behavior. Do not replace MySQL with an in-memory database in persistence verification. Final verification starts all three JARs and exercises the complete browser flow plus malicious and replay cases. Production requires HTTPS termination, managed secrets, backups, and monitoring; local loopback demonstration is the initial deployment target.
+Use JUnit and Spring Boot tests for services, MockMvc tests for filters and contracts, and PostgreSQL integration tests for transaction behavior. Do not replace PostgreSQL with an in-memory database in persistence verification. Final verification starts all three JARs and exercises the complete browser flow plus malicious and replay cases. Production requires HTTPS termination, managed secrets, backups, and monitoring; local loopback demonstration is the initial deployment target.
 
 ## Protocol references
 
@@ -103,3 +103,17 @@ Use JUnit and Spring Boot tests for services, MockMvc tests for filters and cont
 - Introspection: https://www.rfc-editor.org/rfc/rfc7662
 - OAuth security: https://www.rfc-editor.org/rfc/rfc9700
 - Servlet security pipeline: https://docs.spring.io/spring-security/reference/servlet/architecture.html
+
+## Supabase connection and migration
+
+Use project `gudvqabmairihgogjhkv`, database `postgres`, and Session Pooler host copied from the project's Connect panel. Set `DB_USERNAME=postgres.gudvqabmairihgogjhkv` and `DB_URL=jdbc:postgresql://<POOLER_HOST>:5432/postgres?sslmode=require`; keep `DB_PASSWORD` local. This changes persistence only. Supabase Auth, browser SDKs, and API keys are not used for application authentication.
+
+The IdP imports `optional:file:.env[.properties],optional:file:../.env[.properties]`. Process environment variables override file values. Files use Java properties syntax, not shell syntax. The later parent import takes precedence when both files exist, so maintain only one root `.env` for the checkout.
+
+HikariCP uses maximum pool size 5, minimum idle 1, connection timeout 30000 ms, maximum lifetime 600000 ms, and keepalive 60000 ms. Each developer process consumes a separate pool; stop unused IdP instances to conserve shared capacity. Hibernate and Hikari both select private schema `jsf_sso`. Keep `ddl-auto=validate` and automatic SQL initialization disabled.
+
+Run either schema wrapper in `scripts/`. Both invoke the same small JDBC utility through Maven without a database CLI. It applies V001 transactionally with an advisory lock, and never drops existing data. Existing incompatible definitions must be resolved by a reviewed follow-up migration.
+
+`mvn test` includes `PersistencePostgresIT` and requires configured cloud credentials and an applied schema. Its fixture transactions roll back, and cleanup assertions check only test-owned records. Offline mapping/configuration tests are selected explicitly as described in `docs/development.md`. No embedded database replaces cloud verification.
+
+Connection reference: https://supabase.com/docs/guides/database/connecting-to-postgres

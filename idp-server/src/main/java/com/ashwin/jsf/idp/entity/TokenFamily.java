@@ -16,7 +16,7 @@ import org.hibernate.type.SqlTypes;
 public class TokenFamily {
     @Id
     @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "id", nullable = false, columnDefinition = "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "id", nullable = false, columnDefinition = "CHAR(36)")
     private String id = UUID.randomUUID().toString();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -27,19 +27,19 @@ public class TokenFamily {
     @JoinColumn(name = "client_application_id", nullable = false, foreignKey = @ForeignKey(name = "fk_families_client"))
     private ClientApplication client;
 
-    @Column(name = "scopes", nullable = false, columnDefinition = "VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "scopes", nullable = false, columnDefinition = "VARCHAR(255)")
     private String scopes;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "created_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant createdAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "expires_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "expires_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant expiresAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "revoked_at", nullable = true, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "revoked_at", nullable = true, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant revokedAt;
 
     @Version

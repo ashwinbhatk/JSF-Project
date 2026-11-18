@@ -22,22 +22,22 @@ public class SigningKey {
     private Long id;
 
     @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "kid", nullable = false, columnDefinition = "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "kid", nullable = false, columnDefinition = "CHAR(36)")
     private String kid = UUID.randomUUID().toString();
 
     @Column(name = "algorithm", nullable = false, columnDefinition = "VARCHAR(16)")
     private String algorithm;
 
-    @JdbcTypeCode(SqlTypes.BLOB)
-    @Column(name = "public_key_der", nullable = false, columnDefinition = "BLOB")
+    @JdbcTypeCode(SqlTypes.VARBINARY)
+    @Column(name = "public_key_der", nullable = false, columnDefinition = "BYTEA")
     private byte[] publicKeyDer;
 
-    @JdbcTypeCode(SqlTypes.BLOB)
-    @Column(name = "private_key_ciphertext", nullable = true, columnDefinition = "BLOB")
+    @JdbcTypeCode(SqlTypes.VARBINARY)
+    @Column(name = "private_key_ciphertext", nullable = true, columnDefinition = "BYTEA")
     private byte[] privateKeyCiphertext;
 
-    @JdbcTypeCode(SqlTypes.BINARY)
-    @Column(name = "encryption_iv", nullable = true, columnDefinition = "BINARY(12)")
+    @JdbcTypeCode(SqlTypes.VARBINARY)
+    @Column(name = "encryption_iv", nullable = true, columnDefinition = "BYTEA")
     private byte[] encryptionIv;
 
     @Column(name = "encryption_key_version", nullable = false, columnDefinition = "VARCHAR(32)")
@@ -48,19 +48,19 @@ public class SigningKey {
     @Column(name = "status", nullable = false, columnDefinition = "VARCHAR(16)")
     private SigningKeyStatus status;
 
-    @Column(name = "active_slot", nullable = true, columnDefinition = "TINYINT")
-    private Byte activeSlot;
+    @Column(name = "active_slot", nullable = true, columnDefinition = "BOOLEAN")
+    private Boolean activeSlot;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "created_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant createdAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "activated_at", nullable = true, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "activated_at", nullable = true, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant activatedAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "retired_at", nullable = true, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "retired_at", nullable = true, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant retiredAt;
 
     @Version
@@ -131,11 +131,11 @@ public class SigningKey {
         this.status = status;
     }
 
-    public Byte getActiveSlot() {
+    public Boolean getActiveSlot() {
         return activeSlot;
     }
 
-    public void setActiveSlot(Byte activeSlot) {
+    public void setActiveSlot(Boolean activeSlot) {
         this.activeSlot = activeSlot;
     }
 

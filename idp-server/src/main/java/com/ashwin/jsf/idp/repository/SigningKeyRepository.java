@@ -18,6 +18,6 @@ public interface SigningKeyRepository extends JpaRepository<SigningKey, Long> {
     List<SigningKey> findByStatus(SigningKeyStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select k from SigningKey k where k.activeSlot = 1")
+    @Query("select k from SigningKey k where k.activeSlot = true")
     Optional<SigningKey> findActiveForUpdate();
 }

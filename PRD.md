@@ -34,7 +34,7 @@ The client named `admin-dashboard` is a second SSO demonstration application. It
 ## Boundaries
 
 - Exactly three executable Maven modules: `idp-server`, `client-portal`, and `admin-dashboard`.
-- Java 21, Spring Boot 3.5.16, Jakarta Servlet filters, Spring MVC, Spring Security, JPA/Hibernate, and MySQL 8.4.6.
+- Java 21, Spring Boot 3.5.16, Jakarta Servlet filters, Spring MVC, Spring Security, JPA/Hibernate, and Supabase PostgreSQL.
 - HTML5, CSS3, and vanilla JavaScript only. All frontend assets are served by their owning application.
 - Confidential clients use a backend code exchange. User passwords never enter either client application.
 - This project implements OAuth 2.0 authorization with a profile API. It does not claim OpenID Connect compatibility or issue ID tokens.

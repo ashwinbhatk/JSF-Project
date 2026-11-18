@@ -13,7 +13,7 @@ class PersistenceMappingTest {
     @Test
     void bootMappingsAndCompileRepositoryQueriesWithoutSubstitutingADatabase() {
         var registry = new StandardServiceRegistryBuilder()
-                .applySetting("hibernate.dialect", "org.hibernate.dialect.MySQLDialect")
+                .applySetting("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
                 .applySetting("hibernate.boot.allow_jdbc_metadata_access", false)
                 .applySetting("hibernate.hbm2ddl.auto", "none")
                 .build();

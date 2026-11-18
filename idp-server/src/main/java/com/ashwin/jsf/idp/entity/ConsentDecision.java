@@ -21,7 +21,7 @@ public class ConsentDecision {
     private Long id;
 
     @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "request_id", nullable = false, columnDefinition = "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "request_id", nullable = false, columnDefinition = "CHAR(36)")
     private String requestId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -32,7 +32,7 @@ public class ConsentDecision {
     @JoinColumn(name = "client_application_id", nullable = false, foreignKey = @ForeignKey(name = "fk_consent_client"))
     private ClientApplication client;
 
-    @Column(name = "scopes", nullable = false, columnDefinition = "VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "scopes", nullable = false, columnDefinition = "VARCHAR(255)")
     private String scopes;
 
     @Enumerated(EnumType.STRING)
@@ -40,8 +40,8 @@ public class ConsentDecision {
     @Column(name = "decision", nullable = false, columnDefinition = "VARCHAR(16)")
     private ConsentDecisionType decision;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "decided_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "decided_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant decidedAt;
 
     public ConsentDecision() {

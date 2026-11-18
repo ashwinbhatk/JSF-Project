@@ -22,8 +22,8 @@ public class AuthorizationCode {
     @Column(name = "id", nullable = false, columnDefinition = "BIGINT")
     private Long id;
 
-    @JdbcTypeCode(SqlTypes.BINARY)
-    @Column(name = "code_hash", nullable = false, columnDefinition = "BINARY(32)")
+    @JdbcTypeCode(SqlTypes.VARBINARY)
+    @Column(name = "code_hash", nullable = false, columnDefinition = "BYTEA")
     private byte[] codeHash;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -38,26 +38,26 @@ public class AuthorizationCode {
     @JoinColumn(name = "consent_decision_id", nullable = false, foreignKey = @ForeignKey(name = "fk_codes_consent"))
     private ConsentDecision consentDecision;
 
-    @Column(name = "redirect_uri", nullable = false, columnDefinition = "VARCHAR(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin")
+    @Column(name = "redirect_uri", nullable = false, columnDefinition = "VARCHAR(512)")
     private String redirectUri;
 
-    @Column(name = "scopes", nullable = false, columnDefinition = "VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "scopes", nullable = false, columnDefinition = "VARCHAR(255)")
     private String scopes;
 
     @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "code_challenge", nullable = false, columnDefinition = "CHAR(43) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "code_challenge", nullable = false, columnDefinition = "CHAR(43)")
     private String codeChallenge;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "issued_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "issued_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant issuedAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "expires_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "expires_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant expiresAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "consumed_at", nullable = true, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "consumed_at", nullable = true, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant consumedAt;
 
     @Version

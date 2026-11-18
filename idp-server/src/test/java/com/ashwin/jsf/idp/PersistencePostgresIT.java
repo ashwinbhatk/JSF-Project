@@ -12,17 +12,34 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.transaction.AfterTransaction;
+import java.util.HashSet;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@DataJpaTest(properties = {
+@DataJpaTest(showSql = false, properties = {
         "spring.jpa.hibernate.ddl-auto=validate",
         "spring.jpa.properties.hibernate.jdbc.time_zone=UTC",
-        "spring.sql.init.mode=never"
+        "spring.sql.init.mode=never",
+        "spring.jpa.show-sql=false",
+        "spring.datasource.hikari.maximum-pool-size=1"
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class PersistenceMySqlIT {
+class PersistencePostgresIT {
+    private final String fixturePrefix = "jsf-it-" + UUID.randomUUID();
+    private final Set<String> fixtureKeyIds = new HashSet<>();
+
+    @AfterTransaction
+    void confirmsAllOwnedRowsWereRolledBack() {
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE email LIKE ?", Long.class,
+                fixturePrefix + "%")).isZero();
+        for (String kid : fixtureKeyIds) {
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM signing_keys WHERE kid = ?", Long.class, kid)).isZero();
+        }
+    }
+
     @Autowired UserRepository users;
     @Autowired ClientApplicationRepository clients;
     @Autowired ClientRedirectUriRepository redirects;
@@ -37,10 +54,10 @@ class PersistenceMySqlIT {
     @Autowired JdbcTemplate jdbc;
 
     @Test
-    void usesMySql8AndTheSpecifiedDatabaseCollation() {
-        assertThat(jdbc.queryForObject("SELECT VERSION()", String.class)).startsWith("8.");
-        assertThat(jdbc.queryForObject("SELECT @@character_set_database", String.class)).isEqualTo("utf8mb4");
-        assertThat(jdbc.queryForObject("SELECT @@collation_database", String.class)).isEqualTo("utf8mb4_unicode_ci");
+    void usesPostgresAndThePrivateApplicationSchema() {
+        assertThat(jdbc.queryForObject("SELECT version()", String.class)).startsWith("PostgreSQL");
+        assertThat(jdbc.queryForObject("SELECT current_database()", String.class)).isEqualTo("postgres");
+        assertThat(jdbc.queryForObject("SELECT current_schema()", String.class)).isEqualTo("jsf_sso");
     }
 
     @Test
@@ -105,6 +122,12 @@ class PersistenceMySqlIT {
         assertThat(refreshTokens.findForUpdateByHash(refresh.getTokenHash()).orElseThrow().getId()).isEqualTo(refresh.getId());
         assertThat(accessTokens.findByJti(access.getJti()).orElseThrow().getTokenHash()).isEqualTo(access.getTokenHash());
         assertThat(scopes.findByClientId(client.getId())).hasSize(1);
+        assertThat(users.findBySubjectId(user.getSubjectId()).orElseThrow().getEmail()).isEqualTo(user.getEmail());
+        assertThat(clients.findByClientId(client.getClientId()).orElseThrow().getId()).isEqualTo(client.getId());
+        assertThat(redirects.findByClientId(client.getId())).hasSize(1);
+        assertThat(consents.findByRequestId(consent.getRequestId()).orElseThrow().getDecision())
+                .isEqualTo(ConsentDecisionType.APPROVED);
+        assertThat(keys.findByKid(key.getKid()).orElseThrow().getPublicKeyDer()).isEqualTo(key.getPublicKeyDer());
     }
 
     @Test
@@ -150,29 +173,33 @@ class PersistenceMySqlIT {
         activeKey();
         var another = signingKey();
         another.setStatus(SigningKeyStatus.ACTIVE);
-        another.setActiveSlot((byte) 1);
+        another.setActiveSlot(true);
         assertThatThrownBy(() -> keys.saveAndFlush(another)).isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    void requiresPrivateMaterialOnTheActiveKey() {
-        var key = activeKey();
-        assertThatThrownBy(() -> jdbc.update("UPDATE signing_keys SET private_key_ciphertext = NULL WHERE id = ?",
-                key.getId())).isInstanceOf(DataIntegrityViolationException.class);
+    void requiresPrivateMaterialOnAnActiveKey() {
+        var key = signingKey();
+        key.setStatus(SigningKeyStatus.ACTIVE);
+        key.setActiveSlot(true);
+        key.setPrivateKeyCiphertext(null);
+        assertThatThrownBy(() -> keys.saveAndFlush(key)).isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    private SigningKey activeKey() {
-        return keys.findActiveForUpdate().orElseGet(() -> {
+    private void activeKey() {
+        // Never modify or lock a collaborator's active key.
+        var active = jdbc.queryForObject("SELECT count(*) FROM signing_keys WHERE active_slot IS TRUE", Long.class);
+        if (active == 0) {
             var key = signingKey();
             key.setStatus(SigningKeyStatus.ACTIVE);
-            key.setActiveSlot((byte) 1);
-            return keys.saveAndFlush(key);
-        });
+            key.setActiveSlot(true);
+            keys.saveAndFlush(key);
+        }
     }
 
-    private static User user() {
+    private User user() {
         var user = new User();
-        user.setEmail(UUID.randomUUID() + "@example.test");
+        user.setEmail(fixturePrefix + "-" + UUID.randomUUID() + "@example.test");
         user.setDisplayName("Persistence test");
         user.setPasswordHash("x".repeat(60));
         user.setRole(UserRole.USER);
@@ -189,8 +216,9 @@ class PersistenceMySqlIT {
         return client;
     }
 
-    private static SigningKey signingKey() {
+    private SigningKey signingKey() {
         var key = new SigningKey();
+        fixtureKeyIds.add(key.getKid());
         key.setAlgorithm("RS256");
         key.setPublicKeyDer(new byte[]{1});
         key.setPrivateKeyCiphertext(new byte[]{2});

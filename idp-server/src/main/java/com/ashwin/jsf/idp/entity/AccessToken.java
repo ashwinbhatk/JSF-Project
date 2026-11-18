@@ -24,11 +24,11 @@ public class AccessToken {
     private Long id;
 
     @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "jti", nullable = false, columnDefinition = "CHAR(36) CHARACTER SET ascii COLLATE ascii_bin")
+    @Column(name = "jti", nullable = false, columnDefinition = "CHAR(36)")
     private String jti;
 
-    @JdbcTypeCode(SqlTypes.BINARY)
-    @Column(name = "token_hash", nullable = false, columnDefinition = "BINARY(32)")
+    @JdbcTypeCode(SqlTypes.VARBINARY)
+    @Column(name = "token_hash", nullable = false, columnDefinition = "BYTEA")
     private byte[] tokenHash;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -39,16 +39,16 @@ public class AccessToken {
     @JoinColumn(name = "signing_key_id", nullable = false, foreignKey = @ForeignKey(name = "fk_access_key"))
     private SigningKey signingKey;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "issued_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "issued_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant issuedAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "expires_at", nullable = false, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "expires_at", nullable = false, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant expiresAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "revoked_at", nullable = true, columnDefinition = "DATETIME(6)")
+    @JdbcTypeCode(SqlTypes.TIMESTAMP_UTC)
+    @Column(name = "revoked_at", nullable = true, columnDefinition = "TIMESTAMPTZ(6)")
     private Instant revokedAt;
 
     @Version
