@@ -22,9 +22,10 @@ public class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain browser(HttpSecurity http) throws Exception {
-        return http.csrf(c -> c.ignoringRequestMatchers("/oauth2/token", "/oauth2/revoke", "/oauth2/introspect")).logout(l -> l.disable()).requestCache(c -> c.disable())
+        return http.headers(h -> h.contentSecurityPolicy(p -> p.policyDirectives("default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"))).csrf(c -> c.ignoringRequestMatchers("/oauth2/token", "/oauth2/revoke", "/oauth2/introspect")).logout(l -> l.disable()).requestCache(c -> c.disable())
                 .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> res.setStatus(401)))
                 .authorizeHttpRequests(a -> a
+                        .requestMatchers("/", "/login.html", "/register.html", "/consent.html", "/developer", "/developer.html", "/error.html", "/style.css", "/identity.js").permitAll()
                         .requestMatchers("/auth/register", "/auth/login", "/api/session/csrf", "/.well-known/jwks.json", "/oauth2/authorize", "/oauth2/token", "/oauth2/revoke", "/oauth2/introspect").permitAll()
                         .requestMatchers("/auth/session", "/auth/logout", "/developer/clients", "/developer/clients/**", "/oauth2/consent").authenticated()
                         .anyRequest().denyAll()).build();

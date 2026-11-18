@@ -4,7 +4,7 @@ Last updated: 2026-11-18.
 
 ## Current status
 
-V001 is applied to Supabase project `gudvqabmairihgogjhkv`. Both applications of the migration succeeded. The full Maven reactor passed, including eight live persistence tests in the private `jsf_sso` schema. Milestone 1 foundation is `d03ba35`. Milestone 3 implementation verified.
+V001 is applied to Supabase project `gudvqabmairihgogjhkv`. Both applications of the migration succeeded. The full Maven reactor passed, including eight live persistence tests in the private `jsf_sso` schema. Milestone 1 foundation is `d03ba35`. Milestone 4 implementation verified.
 
 ## Part 1 - Supabase persistence migration
 
@@ -67,12 +67,12 @@ The existing deny-all security configuration is a closed boundary for the persis
 
 ## Milestone 4 - IdP frontend
 
-- [ ] Login and registration screens.
-- [ ] Dynamic consent and error screens.
-- [ ] Developer dashboard and one-time secret handling.
-- [ ] Loading, error, expiry, and network-failure states.
-- [ ] Keyboard, responsive, and safe rendering verification.
-- [ ] Tracker updated, milestone committed, and pushed.
+- [x] Login and registration screens.
+- [x] Dynamic consent and error screens.
+- [x] Developer dashboard and one-time secret handling.
+- [x] Loading, error, expiry, and network-failure states.
+- [x] Keyboard, responsive, and safe rendering verification.
+- [x] Tracker updated, milestone committed, and pushed.
 
 ## Milestone 5 - Clients and delivery
 
@@ -100,3 +100,5 @@ Verification on 2026-11-18 used Eclipse Temurin 21.0.13 and Maven 3.9.9.
 Milestone 2 passed all 17 reactor tests. A second JVM decrypted the persisted key and issued a valid token. Both client filters rejected expired, modified, revoked, wrong-issuer, and wrong-audience tokens.
 
 Milestone 3 passed the reactor and a focused HTTP registry suite. Two parallel exchanges produced one grant. Simultaneous refreshes produced one successor and committed family revocation. Supabase checks also covered callback rejection, PKCE mismatch, denial, owner-only access, secret rotation and stale edits.
+
+Milestone 4 passed reactor packaging and 19 tests. Headless Edge exercised keyboard registration and login, registry creation, one-time secret dismissal, expired consent and network errors. Sign-in and dashboard layouts fit 360, 768 and 1440 pixel viewports.
