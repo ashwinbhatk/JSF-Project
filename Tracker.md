@@ -4,7 +4,7 @@ Last updated: 2026-11-18.
 
 ## Current status
 
-V001 is applied to Supabase project `gudvqabmairihgogjhkv`. Both applications of the migration succeeded. The full Maven reactor passed, including eight live persistence tests in the private `jsf_sso` schema. Milestone 1 foundation is `d03ba35`. Milestone 2 implementation verified.
+V001 is applied to Supabase project `gudvqabmairihgogjhkv`. Both applications of the migration succeeded. The full Maven reactor passed, including eight live persistence tests in the private `jsf_sso` schema. Milestone 1 foundation is `d03ba35`. Milestone 3 implementation verified.
 
 ## Part 1 - Supabase persistence migration
 
@@ -56,14 +56,14 @@ The existing deny-all security configuration is a closed boundary for the persis
 
 ## Milestone 3 - OAuth and client registry
 
-- [ ] Authorize validation and bounded pending requests.
-- [ ] Consent approval/denial and persisted decisions.
-- [ ] PKCE and atomic single-use code exchange.
-- [ ] Refresh rotation and committed family revocation on reuse.
-- [ ] Revocation, introspection, and public JWKS endpoints.
-- [ ] Client owner enforcement, redirect validation, secret rotation, disable behavior.
-- [ ] Concurrent replay and negative protocol tests against Supabase PostgreSQL.
-- [ ] Tracker updated, milestone committed, and pushed.
+- [x] Authorize validation and bounded pending requests.
+- [x] Consent approval/denial and persisted decisions.
+- [x] PKCE and atomic single-use code exchange.
+- [x] Refresh rotation and committed family revocation on reuse.
+- [x] Revocation, introspection, and public JWKS endpoints.
+- [x] Client owner enforcement, redirect validation, secret rotation, disable behavior.
+- [x] Concurrent replay and negative protocol tests against Supabase PostgreSQL.
+- [x] Tracker updated, milestone committed, and pushed.
 
 ## Milestone 4 - IdP frontend
 
@@ -98,3 +98,5 @@ Verification on 2026-11-18 used Eclipse Temurin 21.0.13 and Maven 3.9.9.
 | Repository hygiene | Root `.env` ignored and untracked |
 
 Milestone 2 passed all 17 reactor tests. A second JVM decrypted the persisted key and issued a valid token. Both client filters rejected expired, modified, revoked, wrong-issuer, and wrong-audience tokens.
+
+Milestone 3 passed the reactor and a focused HTTP registry suite. Two parallel exchanges produced one grant. Simultaneous refreshes produced one successor and committed family revocation. Supabase checks also covered callback rejection, PKCE mismatch, denial, owner-only access, secret rotation and stale edits.

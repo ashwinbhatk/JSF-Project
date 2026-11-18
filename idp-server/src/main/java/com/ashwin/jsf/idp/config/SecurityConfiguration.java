@@ -22,11 +22,11 @@ public class SecurityConfiguration {
 
     @Bean
     SecurityFilterChain browser(HttpSecurity http) throws Exception {
-        return http.logout(l -> l.disable()).requestCache(c -> c.disable())
+        return http.csrf(c -> c.ignoringRequestMatchers("/oauth2/token", "/oauth2/revoke", "/oauth2/introspect")).logout(l -> l.disable()).requestCache(c -> c.disable())
                 .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> res.setStatus(401)))
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers("/auth/register", "/auth/login", "/api/session/csrf", "/.well-known/jwks.json").permitAll()
-                        .requestMatchers("/auth/session", "/auth/logout").authenticated()
+                        .requestMatchers("/auth/register", "/auth/login", "/api/session/csrf", "/.well-known/jwks.json", "/oauth2/authorize", "/oauth2/token", "/oauth2/revoke", "/oauth2/introspect").permitAll()
+                        .requestMatchers("/auth/session", "/auth/logout", "/developer/clients", "/developer/clients/**", "/oauth2/consent").authenticated()
                         .anyRequest().denyAll()).build();
     }
 }

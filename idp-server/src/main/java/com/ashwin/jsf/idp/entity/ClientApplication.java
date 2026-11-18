@@ -113,6 +113,10 @@ public class ClientApplication {
         return updatedAt;
     }
 
+    public void touch() {
+        updatedAt = Instant.now();
+    }
+
     public Long getVersion() {
         return version;
     }
