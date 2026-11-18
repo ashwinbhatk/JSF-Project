@@ -26,7 +26,7 @@ Copy only when `.env` does not already exist, or the command will overwrite loca
 
 `.env` is loaded as Java properties, not as a shell script. Do not use `export`, quotes around values, or PowerShell assignments. Save as UTF-8 without BOM. A literal backslash must be written as `\\`; ordinary `$`, `#`, and `=` characters inside the value do not require shell escaping. Avoid `${...}` in file-based secrets because Spring treats that as a placeholder; provide such secrets through process environment variables. Never source or execute `.env`.
 
-The IdP automatically imports `.env` from its current directory and parent directory. Maintain one root `.env` and start from the repository root or `idp-server/`. Process environment variables take precedence. Set `SESSION_COOKIE_SECURE=false` only for loopback HTTP demos. Future signing and client secrets remain empty until their corresponding milestones configure them.
+The IdP automatically imports `.env` from its current directory and parent directory. Maintain one root `.env` and start from the repository root or `idp-server/`. Process environment variables take precedence. Set `SESSION_COOKIE_SECURE=false` only for loopback HTTP demos. Configure the IdP wrapping key before running the complete suite. Each client uses its own ignored module-local .env.client file as described in the root README.
 
 ## Apply the schema after the credential checkpoint
 
@@ -81,17 +81,7 @@ Hikari's default IdP pool is limited to 5 connections with 1 minimum idle connec
 
 ## Run all three modules
 
-Package first, then use separate terminals from the repository root:
-
-```bash
-java -jar idp-server/target/idp-server-0.1.0-SNAPSHOT.jar
-java -jar client-portal/target/client-portal-0.1.0-SNAPSHOT.jar
-java -jar admin-dashboard/target/admin-dashboard-0.1.0-SNAPSHOT.jar
-```
-
-These same commands work in PowerShell. The IdP binds to `127.0.0.1:8080`, the portal to 8081, and the dashboard to 8082. Alternatively, from each module directory use `mvn spring-boot:run`; the IdP then loads `../.env` automatically. The two clients have no database driver or JPA dependency.
-
-At the current persistence checkpoint all routes deliberately deny access. OAuth handlers, password login, custom JWT filters, and frontends remain subsequent milestones. Startup alone is not evidence of a working SSO flow.
+Follow the [root README](../README.md) to provision both confidential clients and start the three services. Run each client from its module directory so it loads the correct .env.client file. Only the IdP needs Supabase connectivity.
 
 ## Git and transaction rules
 
@@ -101,7 +91,7 @@ git config user.email "ashwinbhatk00@gmail.com"
 git config core.autocrlf input
 ```
 
-Keep `.env`, private Maven settings, and installed runtimes outside Git. Wait for the credential checkpoint and passing cloud verification before committing the migration. Update `Tracker.md` and push each milestone before starting the next.
+Keep `.env`, private Maven settings, and installed runtimes outside Git. Verify schema changes with the cloud integration suite before committing. Update `Tracker.md` and push each milestone before starting the next.
 
 Services own transactions. Authorization code exchange locks its row. Refresh resolves the family ID, locks that family, and then locks its refresh row. Bulk family revocation increments optimistic versions and clears managed state. These operations remain inside the IdP and are not replaced by Supabase Auth.
 

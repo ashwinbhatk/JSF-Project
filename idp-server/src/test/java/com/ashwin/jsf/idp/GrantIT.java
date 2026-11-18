@@ -35,7 +35,12 @@ class GrantIT {
             var p = Map.of("response_type","code","scope","profile","redirect_uri",callback,"state","state",
                     "code_challenge_method","S256","code_challenge",Base64.getUrlEncoder().withoutPadding().encodeToString(AccessTokens.digest(verifier)));
             assertThat(grants.decide(user.sub(), grants.pending(client, p), false)).isNull();
+            String expired = grants.decide(user.sub(), grants.pending(client, p), true);
+            jdbc.update("update authorization_codes set issued_at = now() - interval '2 minutes', "
+                    + "expires_at = now() - interval '1 minute' where code_hash = ?", AccessTokens.digest(expired));
+            assertThatThrownBy(() -> grants.exchange(id, expired, callback, verifier)).isInstanceOf(GrantService.Failure.class);
             String code = grants.decide(user.sub(), grants.pending(client, p), true);
+            assertThatThrownBy(() -> grants.exchange(id, code, callback + "/other", verifier)).isInstanceOf(GrantService.Failure.class);
             assertThatThrownBy(() -> grants.exchange(id, code, callback, verifier + "x")).isInstanceOf(GrantService.Failure.class);
             var first = race(() -> grants.exchange(id, code, callback, verifier));
             String raw = (String) first.get("access_token");

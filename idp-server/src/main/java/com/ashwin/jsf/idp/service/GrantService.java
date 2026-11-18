@@ -57,6 +57,7 @@ public class GrantService {
     }
 
     public ClientRegistry.View trusted(String id, String callback) {
+        if (id == null || callback == null) throw new Failure("invalid_request");
         var view = registry.view(active(id, "invalid_request"));
         if (!view.redirectUris().contains(callback)) throw new Failure("invalid_request");
         return view;

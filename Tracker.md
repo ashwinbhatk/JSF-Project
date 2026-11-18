@@ -4,7 +4,7 @@ Last updated: 2026-11-18.
 
 ## Current status
 
-V001 is applied to Supabase project `gudvqabmairihgogjhkv`. Both applications of the migration succeeded. The full Maven reactor passed, including eight live persistence tests in the private `jsf_sso` schema. Milestone 1 foundation is `d03ba35`. Milestone 4 implementation verified.
+V001 is applied to Supabase project `gudvqabmairihgogjhkv`. Both applications of the migration succeeded. The full Maven reactor passed, including eight live persistence tests in the private `jsf_sso` schema. Milestone 1 foundation is `d03ba35`. Milestone 5 implementation verified.
 
 ## Part 1 - Supabase persistence migration
 
@@ -42,7 +42,7 @@ The project owner supplied the connection settings in the ignored root `.env`.
 - [x] Validate the complete schema and grant graph against Supabase after credentials are supplied.
 - [x] Complete migration publication before starting Milestone 2.
 
-The existing deny-all security configuration is a closed boundary for the persistence stage. It does not implement credential login, OAuth, JWT authentication, or the web UI.
+Milestone 2 replaced the persistence-stage deny-all configuration with separate browser and bearer security chains.
 
 ## Milestone 2 - Authentication, keys, and filters
 
@@ -76,15 +76,15 @@ The existing deny-all security configuration is a closed boundary for the persis
 
 ## Milestone 5 - Clients and delivery
 
-- [ ] Portal OAuth backend and frontend.
-- [ ] Dashboard OAuth backend and frontend.
-- [ ] Session-bound state, PKCE, refresh, and local logout in both clients.
-- [ ] Protected resources and cross-application audience isolation.
-- [ ] Real portal login and consent followed by dashboard SSO without password re-entry.
-- [ ] Denial, expiry, revocation, logout, outage, and restart tests.
-- [ ] README build/run/setup documentation and production limitations.
-- [ ] Full regression verification with recorded outcomes.
-- [ ] Tracker updated, milestone committed, and pushed.
+- [x] Portal OAuth backend and frontend.
+- [x] Dashboard OAuth backend and frontend.
+- [x] Session-bound state, PKCE, refresh, and local logout in both clients.
+- [x] Protected resources and cross-application audience isolation.
+- [x] Real portal login and consent followed by dashboard SSO without password re-entry.
+- [x] Denial, expiry, revocation, logout, outage, and restart tests.
+- [x] README build/run/setup documentation and production limitations.
+- [x] Full regression verification with recorded outcomes.
+- [x] Tracker updated, milestone committed, and pushed.
 
 ## Verification ledger
 
@@ -102,3 +102,5 @@ Milestone 2 passed all 17 reactor tests. A second JVM decrypted the persisted ke
 Milestone 3 passed the reactor and a focused HTTP registry suite. Two parallel exchanges produced one grant. Simultaneous refreshes produced one successor and committed family revocation. Supabase checks also covered callback rejection, PKCE mismatch, denial, owner-only access, secret rotation and stale edits.
 
 Milestone 4 passed reactor packaging and 19 tests. Headless Edge exercised keyboard registration and login, registry creation, one-time secret dismissal, expired consent and network errors. Sign-in and dashboard layouts fit 360, 768 and 1440 pixel viewports.
+
+Milestone 5 passed a clean reactor package with 19 tests and zero failures, errors or skips. Headless Edge signed into the portal, denied then approved dashboard consent without another password prompt, and loaded both protected profiles. Cross-client tokens and unbound callback state were rejected. Refresh produced a new token and portal logout revoked its family while the dashboard continued working. Stopping the IdP denied access. Restart restored verification with the same public key and cleared the central session. Restarting the dashboard cleared its local session. All three test JVMs were stopped after verification.
