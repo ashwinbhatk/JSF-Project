@@ -1,0 +1,15 @@
+/upload/
+/.codex/
+**/target/
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+*.pem
+*.key
+*.p12
+.idea/
+.vscode/
+*.iml
+.DS_Store
